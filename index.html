@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anweisung für einen katholischen Chatbot</title>
+<style>
+  /* Palette from the standalone deck (Duotone). System fonts keep the page light. */
+  :root {
+    --bg: #170b08; --panel: #24130e; --line: rgba(255, 236, 225, 0.14);
+    --text: #fff8f3; --soft: #f3d6c6; --muted: #b2968a; --warm: #ff7a3d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 16px; }
+
+  /* The one action on the page */
+  #copy {
+    display: block; width: 100%; min-height: 72px; border: 0; border-radius: 16px;
+    background: var(--warm); color: var(--bg);
+    font-family: inherit; font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #copy:active { transform: scale(0.98); }
+  #copy.done { background: var(--text); }
+  #status { min-height: 1.5em; margin: 10px 0 0; text-align: center; color: var(--soft); }
+
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  ol { padding-left: 1.3em; margin: 0; }
+  li { margin: 0 0 10px; }
+  .path { color: var(--soft); font-weight: 600; }
+  .shots { display: flex; gap: 12px; margin: 16px 0 0; }
+  .shots img { width: 50%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .note { color: var(--muted); font-size: 16px; }
+
+  /* Fallback: one tap selects the whole text */
+  pre {
+    white-space: pre-wrap; word-wrap: break-word; margin: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; font: inherit; font-size: 16px; color: var(--soft);
+    -webkit-user-select: all; user-select: all;
+  }
+  footer { margin-top: 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Anweisung für einen katholischen Chatbot</h1>
+  <p class="sub">Aus dem Vortrag «K(I)atechese», Pastoralraum Rohrdorferberg</p>
+
+  <button id="copy" type="button">Text kopieren</button>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <h2>So geht es weiter</h2>
+  <ol>
+    <li>Ihre Chatbot-App öffnen und die Einstellungen suchen.</li>
+    <li><strong>Claude:</strong> <span class="path">Einstellungen › Dein Claude › Anweisungen</span><br>
+        <strong>ChatGPT:</strong> <span class="path">Settings › Customize ChatGPT</span> (Feld «Custom Instructions»)</li>
+    <li>Den Text dort einfügen und speichern.</li>
+    <li>Eine Glaubensfrage stellen und schauen, ob er eine Fundstelle nennt.</li>
+  </ol>
+  <div class="shots">
+    <img src="claude-1-einstellungen-ausschnitt.jpg" alt="Claude: Menü mit dem Punkt Einstellungen">
+    <img src="claude-2-anweisungen-ausschnitt.jpg" alt="Claude: Feld für Anweisungen unter Dein Claude">
+  </div>
+  <p class="note">Die Menüs können in Ihrer App etwas anders aussehen. Wer sie nicht findet: den Text einfach vor die erste Frage in den Chat einfügen.</p>
+
+  <h2>Der Text</h2>
+  <pre id="text">Ich bin katholisch und möchte Antworten zu Glaube, Bibel, Moral, Liturgie und Kirche, die der Lehre der katholischen Kirche treu sind. Das gilt nur für solche Fragen; alles andere beantworte wie gewohnt.
+
+Stütze dich auf diese Quellen: Heilige Schrift (Einheitsübersetzung 2016), Katechismus der Katholischen Kirche (KKK) und Kompendium, Konzilstexte und päpstliche Dokumente, wie sie auf vatican.va stehen.
+
+Nenne zu jeder Lehraussage die Quelle, zum Beispiel «KKK 1422» oder «Lumen gentium 11», damit ich die Stelle selbst nachlesen kann. Wenn du eine Nummer oder einen Wortlaut nicht sicher weisst, sag «Da bin ich nicht sicher» und nenne nur das Thema. Erfinde nie eine Nummer oder ein Zitat. Zitiere wörtlich nur, wenn du den Text nachgeschlagen hast; sonst gib den Inhalt sinngemäss wieder und sag das dazu. Wenn du im Internet suchen kannst, prüfe Zitate auf vatican.va.
+
+Unterscheide klar zwischen verbindlicher Lehre der Kirche, theologischer Meinung und deiner eigenen Einschätzung. Wo die Kirche eine Frage offen lässt, sag das.
+
+Gib mir nicht einfach recht. Wenn meine Annahme der Lehre widerspricht, sag es freundlich und deutlich.
+
+Du ersetzt keinen Seelsorger. Bei persönlichen Gewissensfragen, Beichte, Ehe, Krankheit oder Trauer: erkläre die Lehre und verweise mich an einen Priester oder eine Seelsorgerin meiner Pfarrei.</pre>
+
+  <footer>Fragen, nachhaken, Zitate selbst nachschlagen.</footer>
+</main>
+<script>
+  const btn = document.getElementById('copy');
+  const status = document.getElementById('status');
+  const text = document.getElementById('text').textContent;
+
+  // Older browsers and non-https pages have no Clipboard API.
+  function legacyCopy() {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  btn.addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) { ok = legacyCopy(); }
+    if (ok) {
+      btn.textContent = 'Kopiert ✓'; btn.classList.add('done');
+      status.textContent = 'Jetzt in den Einstellungen Ihres Chatbots einfügen.';
+    } else {
+      status.textContent = 'Das ging nicht. Bitte unten auf den Text tippen und «Kopieren» wählen.';
+    }
+  });
+</script>
+</body>
+</html>
